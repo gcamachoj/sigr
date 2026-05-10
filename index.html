@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIGR - Sistema Integral de Gestión de Restaurante</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="app">
+    <!-- ===== LOGIN ===== -->
+    <section id="view-login" class="view active">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="auth-logo">&#127860;</div>
+          <h1>SIGR</h1>
+          <p>Sistema Integral de Gestión de Restaurante</p>
+        </div>
+        <form id="loginForm" class="auth-form">
+          <div class="form-group">
+            <label for="loginEmail">Correo electrónico</label>
+            <input type="email" id="loginEmail" required placeholder="correo@ejemplo.com">
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Contraseña</label>
+            <input type="password" id="loginPassword" required placeholder="••••••••">
+          </div>
+          <div class="form-error" id="loginError"></div>
+          <button type="submit" class="btn btn-primary btn-full">Iniciar Sesión</button>
+        </form>
+        <p class="auth-footer">¿No tienes cuenta? <a href="#" id="showRegister">Regístrate</a></p>
+        <div class="auth-demo">
+          <p><strong>Credenciales de demo:</strong></p>
+          <small>admin@sigr.com / admin123</small>
+          <small>mesero@sigr.com / mesero123</small>
+          <small>cliente@sigr.com / cliente123</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== REGISTER ===== -->
+    <section id="view-register" class="view">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="auth-logo">&#127860;</div>
+          <h1>Crear Cuenta</h1>
+        </div>
+        <form id="registerForm" class="auth-form">
+          <div class="form-group">
+            <label for="regName">Nombre completo</label>
+            <input type="text" id="regName" required placeholder="Tu nombre">
+          </div>
+          <div class="form-group">
+            <label for="regEmail">Correo electrónico</label>
+            <input type="email" id="regEmail" required placeholder="correo@ejemplo.com">
+          </div>
+          <div class="form-group">
+            <label for="regPassword">Contraseña</label>
+            <input type="password" id="regPassword" required placeholder="Mínimo 6 caracteres" minlength="6">
+          </div>
+          <div class="form-group">
+            <label for="regRole">Rol</label>
+            <select id="regRole" required>
+              <option value="cliente">Cliente</option>
+              <option value="mesero">Mesero</option>
+              <option value="admin">Administrador</option>
+            </select>
+          </div>
+          <div class="form-error" id="registerError"></div>
+          <button type="submit" class="btn btn-primary btn-full">Crear Cuenta</button>
+        </form>
+        <p class="auth-footer">¿Ya tienes cuenta? <a href="#" id="showLogin">Inicia sesión</a></p>
+      </div>
+    </section>
+
+    <!-- ===== MAIN APP ===== -->
+    <section id="view-app" class="view">
+      <!-- TOP BAR -->
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <span class="topbar-logo">&#127860; SIGR</span>
+            <span class="topbar-user" id="topbarUser"></span>
+          </div>
+          <div class="topbar-right">
+            <span class="topbar-role" id="topbarRole"></span>
+            <button class="btn btn-sm btn-outline" id="btnLogout">Cerrar Sesión</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- SIDEBAR -->
+      <nav class="sidebar" id="sidebar">
+        <button class="nav-btn" data-view="dashboard" title="Dashboard">
+          <span class="nav-icon">&#128202;</span>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-btn" data-view="menu" title="Menú">
+          <span class="nav-icon">&#127869;</span>
+          <span class="nav-label">Menú</span>
+        </button>
+        <button class="nav-btn" data-view="orders" title="Pedidos">
+          <span class="nav-icon">&#128230;</span>
+          <span class="nav-label">Pedidos</span>
+        </button>
+        <button class="nav-btn" data-view="reservations" title="Reservas">
+          <span class="nav-icon">&#128197;</span>
+          <span class="nav-label">Reservas</span>
+        </button>
+        <button class="nav-btn" data-view="reports" title="Reportes">
+          <span class="nav-icon">&#128200;</span>
+          <span class="nav-label">Reportes</span>
+        </button>
+      </nav>
+
+      <!-- CONTENT -->
+      <main class="content" id="mainContent">
+
+        <!-- DASHBOARD -->
+        <section id="view-dashboard" class="panel active">
+          <h2 class="panel-title">Dashboard</h2>
+          <div class="stats-grid" id="statsGrid">
+            <div class="stat-card"><div class="stat-value" id="statOrders">0</div><div class="stat-label">Pedidos Hoy</div></div>
+            <div class="stat-card"><div class="stat-value" id="statReservations">0</div><div class="stat-label">Reservas Hoy</div></div>
+            <div class="stat-card"><div class="stat-value" id="statRevenue">$0</div><div class="stat-label">Ingresos Hoy</div></div>
+            <div class="stat-card"><div class="stat-value" id="statPlatos">0</div><div class="stat-label">Platos en Menú</div></div>
+          </div>
+          <div class="dashboard-panels">
+            <div class="card">
+              <h3>Pedidos Recientes</h3>
+              <div id="dashboardRecentOrders"><p class="text-muted">No hay pedidos recientes.</p></div>
+            </div>
+            <div class="card">
+              <h3>Próximas Reservas</h3>
+              <div id="dashboardUpcomingReservations"><p class="text-muted">No hay reservas próximas.</p></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MENU -->
+        <section id="view-menu" class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Gestión de Menú</h2>
+            <button class="btn btn-primary" id="btnAddDish">+ Nuevo Plato</button>
+          </div>
+          <div class="menu-toolbar">
+            <select id="menuCategoryFilter" class="input input-sm">
+              <option value="all">Todas las categorías</option>
+            </select>
+            <input type="text" id="menuSearch" class="input input-sm" placeholder="Buscar plato...">
+          </div>
+          <div class="menu-admin-grid" id="menuAdminGrid"></div>
+        </section>
+
+        <!-- ORDERS -->
+        <section id="view-orders" class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Pedidos</h2>
+            <button class="btn btn-primary" id="btnNewOrder">+ Nuevo Pedido</button>
+          </div>
+          <div class="orders-toolbar">
+            <div class="tabs" id="ordersTabs">
+              <button class="tab active" data-status="all">Todos</button>
+              <button class="tab" data-status="pendiente">Pendientes</button>
+              <button class="tab" data-status="preparando">Preparando</button>
+              <button class="tab" data-status="listo">Listos</button>
+              <button class="tab" data-status="entregado">Entregados</button>
+            </div>
+          </div>
+          <div class="orders-grid" id="ordersGrid"></div>
+        </section>
+
+        <!-- RESERVATIONS -->
+        <section id="view-reservations" class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Reservas</h2>
+            <button class="btn btn-primary" id="btnNewReservation">+ Nueva Reserva</button>
+          </div>
+          <div class="reservations-grid" id="reservationsGrid"></div>
+        </section>
+
+        <!-- REPORTS -->
+        <section id="view-reports" class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Reportes y Cierre de Caja</h2>
+            <button class="btn btn-primary" id="btnCloseCash">Cerrar Caja</button>
+          </div>
+          <div class="reports-grid">
+            <div class="card">
+              <h3>Resumen del Día</h3>
+              <div id="reportDailySummary"></div>
+            </div>
+            <div class="card">
+              <h3>Ventas por Categoría</h3>
+              <div id="reportCategorySales"></div>
+            </div>
+            <div class="card card-full">
+              <h3>Historial de Cierres de Caja</h3>
+              <div id="reportCashHistory"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </section>
+
+    <!-- ===== MODALS ===== -->
+
+    <!-- Dish CRUD Modal -->
+    <div class="modal-overlay" id="dishModalOverlay">
+      <div class="modal">
+        <div class="modal-header">
+          <h2 id="dishModalTitle">Nuevo Plato</h2>
+          <button class="modal-close" id="dishModalClose">&times;</button>
+        </div>
+        <form id="dishForm" class="modal-body">
+          <input type="hidden" id="dishId">
+          <div class="form-group">
+            <label for="dishName">Nombre del plato</label>
+            <input type="text" id="dishName" required>
+          </div>
+          <div class="form-group">
+            <label for="dishDescription">Descripción</label>
+            <textarea id="dishDescription" required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="dishPrice">Precio ($)</label>
+            <input type="number" id="dishPrice" step="0.01" min="0" required>
+          </div>
+          <div class="form-group">
+            <label for="dishCategory">Categoría</label>
+            <select id="dishCategory" required>
+              <option value="entradas">Entradas</option>
+              <option value="fuertes">Platos Fuertes</option>
+              <option value="bebidas">Bebidas</option>
+              <option value="postres">Postres</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="dishImage">URL de imagen (opcional)</label>
+            <input type="url" id="dishImage" placeholder="https://...">
+          </div>
+          <div class="form-error" id="dishError"></div>
+          <button type="submit" class="btn btn-primary btn-full">Guardar Plato</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Category CRUD Modal -->
+    <div class="modal-overlay" id="categoryModalOverlay">
+      <div class="modal modal-sm">
+        <div class="modal-header">
+          <h2>Gestionar Categorías</h2>
+          <button class="modal-close" id="categoryModalClose">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form id="categoryForm" class="form-inline">
+            <input type="text" id="categoryName" placeholder="Nueva categoría" required class="input flex-1">
+            <button type="submit" class="btn btn-primary">Agregar</button>
+          </form>
+          <div id="categoryList" class="category-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Modal -->
+    <div class="modal-overlay" id="orderModalOverlay">
+      <div class="modal modal-lg">
+        <div class="modal-header">
+          <h2 id="orderModalTitle">Nuevo Pedido</h2>
+          <button class="modal-close" id="orderModalClose">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="order-form-layout">
+            <div class="order-form-menu">
+              <h3>Seleccionar Platos</h3>
+              <div class="order-categories" id="orderCategories"></div>
+              <div class="order-dishes" id="orderDishes"></div>
+            </div>
+            <div class="order-form-cart">
+              <h3>Carrito</h3>
+              <div id="orderCartItems" class="order-cart-items"></div>
+              <div class="order-cart-total" id="orderCartTotal">Total: $0.00</div>
+              <div class="form-group">
+                <label for="orderCustomer">Cliente</label>
+                <input type="text" id="orderCustomer" required placeholder="Nombre del cliente">
+              </div>
+              <div class="form-group">
+                <label for="orderTable">Mesa</label>
+                <input type="text" id="orderTable" placeholder="Ej: 5">
+              </div>
+              <div class="form-group">
+                <label for="orderNotes">Notas</label>
+                <textarea id="orderNotes" placeholder="Alergias, instrucciones..."></textarea>
+              </div>
+              <button class="btn btn-primary btn-full" id="btnPlaceOrder">Tomar Pedido</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reservation Modal -->
+    <div class="modal-overlay" id="reservationModalOverlay">
+      <div class="modal">
+        <div class="modal-header">
+          <h2 id="reservationModalTitle">Nueva Reserva</h2>
+          <button class="modal-close" id="reservationModalClose">&times;</button>
+        </div>
+        <form id="reservationForm" class="modal-body">
+          <input type="hidden" id="reservationId">
+          <div class="form-group">
+            <label for="resCustomer">Nombre del cliente</label>
+            <input type="text" id="resCustomer" required>
+          </div>
+          <div class="form-group">
+            <label for="resDate">Fecha</label>
+            <input type="date" id="resDate" required>
+          </div>
+          <div class="form-group">
+            <label for="resTime">Hora</label>
+            <input type="time" id="resTime" required>
+          </div>
+          <div class="form-group">
+            <label for="resGuests">Número de personas</label>
+            <input type="number" id="resGuests" min="1" max="20" value="2" required>
+          </div>
+          <div class="form-group">
+            <label for="resTable">Mesa (opcional)</label>
+            <input type="text" id="resTable" placeholder="Ej: Mesa 5">
+          </div>
+          <div class="form-group">
+            <label for="resNotes">Notas (opcional)</label>
+            <textarea id="resNotes" placeholder="Alergias, ocasión especial..."></textarea>
+          </div>
+          <div class="form-error" id="reservationError"></div>
+          <button type="submit" class="btn btn-primary btn-full">Guardar Reserva</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div class="modal-overlay" id="confirmOverlay">
+      <div class="modal modal-sm">
+        <div class="modal-body confirm-body">
+          <p id="confirmMessage">¿Estás seguro?</p>
+          <div class="confirm-actions">
+            <button class="btn btn-outline" id="confirmCancel">Cancelar</button>
+            <button class="btn btn-primary" id="confirmOk">Confirmar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast-container" id="toastContainer"></div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
