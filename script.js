@@ -171,6 +171,51 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
 
 // ---- DASHBOARD ----
 function renderDashboard() {
+  if (session.role === 'cliente') {
+    renderClientDashboard();
+  } else {
+    renderAdminDashboard();
+  }
+}
+
+function renderClientDashboard() {
+  const dishes = STORE.get('dishes', []);
+  const hour = new Date().getHours();
+  let greeting = 'Buenos días';
+  if (hour >= 12 && hour < 18) greeting = 'Buenas tardes';
+  else if (hour >= 18) greeting = 'Buenas noches';
+
+  $('dashboardContent').innerHTML = `
+    <div class="welcome-section">
+      <h1>${greeting}, ${session.name}! 👋</h1>
+      <p>Bienvenido/a a tu restaurante favorito. Explora nuestro menú y realiza tu pedido cuando lo desees.</p>
+    </div>
+    <div class="client-alert">
+      <span class="alert-icon">💡</span>
+      <span>Si deseas realizar un pedido, dirígete al módulo <strong>'Pedidos'</strong> en el menú lateral. ¡Estamos para servirte!</span>
+    </div>
+    <h3 class="menu-highlight-title">🍽️ Platos Disponibles</h3>
+    <div class="menu-highlight-grid">
+      ${dishes.map(d => `
+        <div class="menu-highlight-item" onclick="goToOrders()">
+          <img src="${d.image || 'https://via.placeholder.com/200x120'}" alt="${d.name}" loading="lazy">
+          <div class="item-info">
+            <h4>${d.name}</h4>
+            <p>${d.description}</p>
+            <div class="price">${formatPrice(d.price)}</div>
+            <span class="category-badge">${catLabel(d.category)}</span>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+window.goToOrders = function() {
+  showPanel('orders');
+};
+
+function renderAdminDashboard() {
   const todayDate = today();
   const orders = STORE.get('orders', []);
   const reservations = STORE.get('reservations', []);
@@ -180,24 +225,24 @@ function renderDashboard() {
   const todayReservations = reservations.filter(r => r.date === todayDate);
   const todayRevenue = todayOrders.reduce((s, o) => s + (o.total || 0), 0);
 
-  $('statOrders').textContent = todayOrders.length;
-  $('statReservations').textContent = todayReservations.length;
-  $('statRevenue').textContent = formatPrice(todayRevenue);
-  $('statPlatos').textContent = dishes.length;
-
-  const recentOrders = orders.slice(-5).reverse();
-  $('dashboardRecentOrders').innerHTML = recentOrders.length
-    ? recentOrders.map(o =>
-      '<div class="report-item"><span>#' + o.id.slice(-6) + ' - ' + o.customer + '</span><span>' + formatPrice(o.total) + '</span></div>'
-    ).join('')
-    : '<p class="text-muted">No hay pedidos recientes.</p>';
-
-  const upcoming = reservations.filter(r => r.date >= todayDate).slice(0, 5);
-  $('dashboardUpcomingReservations').innerHTML = upcoming.length
-    ? upcoming.map(r =>
-      '<div class="report-item"><span>' + r.customer + ' - ' + r.date + ' ' + r.time + '</span><span>' + r.guests + ' pers.</span></div>'
-    ).join('')
-    : '<p class="text-muted">No hay reservas próximas.</p>';
+  $('dashboardContent').innerHTML = `
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card"><div class="stat-value" id="statOrders">${todayOrders.length}</div><div class="stat-label">Pedidos Hoy</div></div>
+      <div class="stat-card"><div class="stat-value" id="statReservations">${todayReservations.length}</div><div class="stat-label">Reservas Hoy</div></div>
+      <div class="stat-card"><div class="stat-value" id="statRevenue">${formatPrice(todayRevenue)}</div><div class="stat-label">Ingresos Hoy</div></div>
+      <div class="stat-card"><div class="stat-value" id="statPlatos">${dishes.length}</div><div class="stat-label">Platos en Menú</div></div>
+    </div>
+    <div class="dashboard-panels">
+      <div class="card">
+        <h3>Pedidos Recientes</h3>
+        <div id="dashboardRecentOrders">${(orders.slice(-5).reverse()).length ? orders.slice(-5).reverse().map(o => '<div class="report-item"><span>#' + o.id.slice(-6) + ' - ' + o.customer + '</span><span>' + formatPrice(o.total) + '</span></div>').join('') : '<p class="text-muted">No hay pedidos recientes.</p>'}</div>
+      </div>
+      <div class="card">
+        <h3>Próximas Reservas</h3>
+        <div id="dashboardUpcomingReservations">${reservations.filter(r => r.date >= todayDate).slice(0, 5).length ? reservations.filter(r => r.date >= todayDate).slice(0, 5).map(r => '<div class="report-item"><span>' + r.customer + ' - ' + r.date + ' ' + r.time + '</span><span>' + r.guests + ' pers.</span></div>').join('') : '<p class="text-muted">No hay reservas próximas.</p>'}</div>
+      </div>
+    </div>
+  `;
 }
 
 // ---- MENU ADMIN ----
