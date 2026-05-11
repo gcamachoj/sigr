@@ -60,6 +60,13 @@ sigr/
 - Comentarios en español para documentación de módulos
 - Almacenamiento en localStorage con prefijo `sigr_`
 
+## Colaboradores
+
+- Guillermo Camacho
+- Brayan Acosta
+- Santiago 
+- Diego Ramirez
+
 ## Licencia
 
 MIT — Ver archivo [LICENSE.txt](LICENSE.txt)
