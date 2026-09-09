@@ -1,6 +1,6 @@
 # SIGR - Sistema Integral de Gestión de Restaurante
 
-Aplicación web para la gestión operativa de restaurantes. Desarrollada como proyecto de línea base para el curso de Gestión de Configuración y Control de Versiones.
+Aplicación web para la gestión operativa de restaurantes. Desarrollada como proyecto de línea base para el Seminario de Actualización.
 
 ## Módulos
 
